@@ -79,11 +79,10 @@
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>الصورة</th>
                     <th>اسم المنتجع</th>
                     <th>الموقع</th>
+                    <th>الوصف</th>
                     <th>الوحدات</th>
-                    <th>المميزات</th>
                     <th>الحالة</th>
                     <th>تاريخ الإضافة</th>
                     <th>الإجراءات</th>
@@ -93,15 +92,6 @@
                 <?php foreach ($resorts as $resort): ?>
                 <tr>
                     <td>
-                        <div class="resort-image">
-                            <?php if(isset($resort['main_image']) && $resort['main_image']): ?>
-                                <img src="/my-nakhla-resorts/public/uploads/<?php echo $resort['main_image']; ?>" alt="<?php echo $resort['name_ar']; ?>">
-                            <?php else: ?>
-                                <div class="image-placeholder">🏝️</div>
-                            <?php endif; ?>
-                        </div>
-                    </td>
-                    <td>
                         <div>
                             <strong><?php echo $resort['name_ar']; ?></strong>
                             <div style="font-size: 0.8rem; color: #666;"><?php echo $resort['name_en']; ?></div>
@@ -109,34 +99,16 @@
                     </td>
                     <td><?php echo $resort['location'] ?? 'غير محدد'; ?></td>
                     <td>
+                        <div style="max-width: 200px;">
+                            <?php echo mb_substr($resort['description_ar'] ?? 'لا يوجد وصف', 0, 50) . '...'; ?>
+                        </div>
+                    </td>
+                    <td>
                         <div>
                             <strong><?php echo $resort['units_count'] ?? 0; ?> وحدة</strong>
                             <div style="font-size: 0.8rem; color: var(--success);">
                                 <?php echo $resort['available_units'] ?? 0; ?> متاحة
                             </div>
-                        </div>
-                    </td>
-                    <td>
-                        <div class="amenities-preview">
-                            <?php
-                            $amenities = json_decode($resort['amenities'] ?? '[]', true);
-                            $amenityIcons = [
-                                'pool' => '🏊',
-                                'wifi' => '📶',
-                                'parking' => '🅿️',
-                                'restaurant' => '🍴',
-                                'gym' => '💪',
-                                'spa' => '💆'
-                            ];
-                            
-                            $displayAmenities = array_slice($amenities, 0, 3);
-                            foreach ($displayAmenities as $amenity) {
-                                echo '<span class="amenity-tag">' . ($amenityIcons[$amenity] ?? '⭐') . '</span>';
-                            }
-                            if (count($amenities) > 3) {
-                                echo '<span class="amenity-more">+' . (count($amenities) - 3) . '</span>';
-                            }
-                            ?>
                         </div>
                     </td>
                     <td>
@@ -190,28 +162,38 @@
                 <div class="form-grid">
                     <div class="form-group">
                         <label for="name_ar">اسم المنتجع (عربي) *</label>
-                        <input type="text" id="name_ar" name="name_ar" required>
+                        <input type="text" id="name_ar" name="name_ar" required placeholder="مثال: منتجع بيوت النخلة للعطلات">
                     </div>
                     
                     <div class="form-group">
                         <label for="name_en">اسم المنتجع (إنجليزي) *</label>
-                        <input type="text" id="name_en" name="name_en" required>
+                        <input type="text" id="name_en" name="name_en" required placeholder="مثال: Nakhla Holiday Homes Resort">
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="location">الموقع *</label>
+                        <input type="text" id="location" name="location" required placeholder="مثال: الرياض، السعودية">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="is_active">حالة المنتجع</label>
+                        <select id="is_active" name="is_active">
+                            <option value="1">✅ نشط</option>
+                            <option value="0">❌ غير نشط</option>
+                        </select>
                     </div>
                 </div>
 
                 <div class="form-group">
                     <label for="description_ar">الوصف (عربي)</label>
-                    <textarea id="description_ar" name="description_ar" rows="3"></textarea>
+                    <textarea id="description_ar" name="description_ar" rows="3" placeholder="وصف مختصر عن المنتجع..."></textarea>
                 </div>
 
                 <div class="form-group">
                     <label for="description_en">الوصف (إنجليزي)</label>
-                    <textarea id="description_en" name="description_en" rows="3"></textarea>
-                </div>
-
-                <div class="form-group">
-                    <label for="location">الموقع *</label>
-                    <input type="text" id="location" name="location" required>
+                    <textarea id="description_en" name="description_en" rows="3" placeholder="Brief description about the resort..."></textarea>
                 </div>
 
                 <div class="form-group">
@@ -243,11 +225,6 @@
                         </label>
                     </div>
                 </div>
-
-                <div class="form-group checkbox-group">
-                    <input type="checkbox" id="is_active" name="is_active" value="1" checked>
-                    <label for="is_active">تفعيل المنتجع فور الإضافة</label>
-                </div>
             </form>
         </div>
         <div class="modal-footer">
@@ -265,11 +242,22 @@ function showAddResortModal() {
 
 function closeAddResortModal() {
     document.getElementById('addResortModal').style.display = 'none';
+    document.getElementById('addResortForm').reset();
 }
 
 function submitResortForm() {
     const form = document.getElementById('addResortForm');
     const formData = new FormData(form);
+    
+    // تحقق من الحقول المطلوبة
+    const nameAr = document.getElementById('name_ar').value;
+    const nameEn = document.getElementById('name_en').value;
+    const location = document.getElementById('location').value;
+    
+    if (!nameAr || !nameEn || !location) {
+        alert('⚠️ الرجاء ملء جميع الحقول المطلوبة');
+        return;
+    }
     
     fetch('/my-nakhla-resorts/public/admin/resorts/create', {
         method: 'POST',
@@ -278,37 +266,37 @@ function submitResortForm() {
     .then(response => response.json())
     .then(data => {
         if(data.success) {
-            showNotification('تم إضافة المنتجع بنجاح', 'success');
+            alert('✅ ' + data.message);
             closeAddResortModal();
             setTimeout(() => location.reload(), 1000);
         } else {
-            showNotification('حدث خطأ أثناء إضافة المنتجع', 'error');
+            alert('❌ ' + data.message);
         }
     })
     .catch(error => {
         console.error('Error:', error);
-        showNotification('حدث خطأ في الاتصال', 'error');
+        alert('❌ حدث خطأ في الاتصال بالخادم');
     });
 }
 
 function deleteResort(resortId) {
-    if(confirm('هل أنت متأكد من حذف هذا المنتجع؟ سيتم حذف جميع الوحدات المرتبطة به أيضاً.')) {
+    if(confirm('⚠️ هل أنت متأكد من حذف هذا المنتجع؟')) {
         fetch('/my-nakhla-resorts/public/admin/resorts/delete/' + resortId, {
             method: 'DELETE'
         })
-        .then(response => response.json())
-        .then(data => {
-            if(data.success) {
-                showNotification('تم حذف المنتجع بنجاح', 'success');
-                location.reload();
-            } else {
-                showNotification('حدث خطأ أثناء حذف المنتجع', 'error');
-            }
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            showNotification('حدث خطأ في الاتصال', 'error');
-        });
+    .then(response => response.json())
+    .then(data => {
+        if(data.success) {
+            alert('✅ ' + data.message);
+            location.reload();
+        } else {
+            alert('❌ ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('❌ حدث خطأ في الاتصال');
+    });
     }
 }
 
@@ -321,12 +309,7 @@ function editResort(resortId) {
 }
 
 function exportResorts() {
-    alert('سيتم تصدير بيانات المنتجعات قريباً...');
-}
-
-function showNotification(message, type) {
-    // دالة لعرض الإشعارات
-    alert(message);
+    alert('📊 سيتم تصدير بيانات المنتجعات قريباً...');
 }
 
 // Close modal when clicking outside
@@ -339,84 +322,68 @@ window.onclick = function(event) {
 </script>
 
 <style>
-.resort-image {
-    width: 50px;
-    height: 50px;
-    border-radius: 8px;
-    overflow: hidden;
+.table-container {
+    overflow-x: auto;
 }
 
-.resort-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
 }
 
-.image-placeholder {
-    width: 100%;
-    height: 100%;
-    background: #f0f0f0;
+.btn-icon {
+    width: 35px;
+    height: 35px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 1rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.5rem;
+    transition: all 0.3s ease;
 }
 
-.amenities-preview {
+.btn-icon:hover {
+    transform: translateY(-2px);
+}
+
+.btn-info { background: var(--info); color: white; }
+.btn-warning { background: var(--warning); color: white; }
+.btn-danger { background: var(--danger); color: white; }
+
+.header-actions {
     display: flex;
-    gap: 0.25rem;
-    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
 }
 
-.amenity-tag {
-    background: #e3f2fd;
-    padding: 0.25rem 0.5rem;
-    border-radius: 4px;
-    font-size: 0.8rem;
-}
-
-.amenity-more {
-    background: #f5f5f5;
-    padding: 0.25rem 0.5rem;
-    border-radius: 4px;
-    font-size: 0.8rem;
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
     color: #666;
 }
 
-.amenities-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.5rem;
-    margin-top: 0.5rem;
-}
-
-.amenity-checkbox {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem;
-    background: #f8f9fa;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: background 0.3s ease;
-}
-
-.amenity-checkbox:hover {
-    background: #e9ecef;
-}
-
-.amenity-checkbox input {
-    margin: 0;
+.empty-state h3 {
+    color: #333;
+    margin-bottom: 0.5rem;
 }
 
 .status-active {
     background: var(--success);
     color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
 }
 
 .status-inactive {
     background: var(--danger);
     color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
 }
 
 /* Modal Styles */
@@ -510,13 +477,29 @@ window.onclick = function(event) {
     min-height: 80px;
 }
 
-.checkbox-group {
+.amenities-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.amenity-checkbox {
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    padding: 0.5rem;
+    background: #f8f9fa;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.3s ease;
 }
 
-.checkbox-group input {
-    width: auto;
+.amenity-checkbox:hover {
+    background: #e9ecef;
+}
+
+.amenity-checkbox input {
+    margin: 0;
 }
 </style>

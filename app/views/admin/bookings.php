@@ -88,12 +88,19 @@
                             <?php if(isset($booking['customer_phone'])): ?>
                             <div style="font-size: 0.8rem; color: #666;"><?php echo $booking['customer_phone']; ?></div>
                             <?php endif; ?>
+                            <?php if(isset($booking['customer_email'])): ?>
+                            <div style="font-size: 0.8rem; color: #666;"><?php echo $booking['customer_email']; ?></div>
+                            <?php endif; ?>
                         </div>
                     </td>
                     <td><?php echo $booking['resort_name'] ?? 'غير محدد'; ?></td>
                     <td><?php echo $booking['unit_name'] ?? 'غير محدد'; ?></td>
-                    <td><?php echo date('Y-m-d', strtotime($booking['check_in'])); ?></td>
-                    <td><?php echo date('Y-m-d', strtotime($booking['check_out'])); ?></td>
+                    <td>
+                        <strong><?php echo date('Y-m-d', strtotime($booking['check_in'])); ?></strong>
+                    </td>
+                    <td>
+                        <strong><?php echo date('Y-m-d', strtotime($booking['check_out'])); ?></strong>
+                    </td>
                     <td>
                         <strong style="color: var(--primary);">
                             <?php echo number_format($booking['total_price'] ?? 0, 2); ?> ر.س
@@ -113,14 +120,26 @@
                     </td>
                     <td>
                         <div class="action-buttons">
-                            <button class="btn-icon btn-success" title="تأكيد الحجز" 
-                                    onclick="updateBookingStatus(<?php echo $booking['id']; ?>, 'confirmed')">
-                                ✓
-                            </button>
-                            <button class="btn-icon btn-danger" title="إلغاء الحجز" 
-                                    onclick="updateBookingStatus(<?php echo $booking['id']; ?>, 'cancelled')">
-                                ✕
-                            </button>
+                            <?php if($booking['status'] == 'pending'): ?>
+                                <button class="btn-icon btn-success" title="تأكيد الحجز" 
+                                        onclick="updateBookingStatus(<?php echo $booking['id']; ?>, 'confirmed')">
+                                    ✓
+                                </button>
+                                <button class="btn-icon btn-danger" title="إلغاء الحجز" 
+                                        onclick="updateBookingStatus(<?php echo $booking['id']; ?>, 'cancelled')">
+                                    ✕
+                                </button>
+                            <?php elseif($booking['status'] == 'confirmed'): ?>
+                                <button class="btn-icon btn-danger" title="إلغاء الحجز" 
+                                        onclick="updateBookingStatus(<?php echo $booking['id']; ?>, 'cancelled')">
+                                    ✕
+                                </button>
+                            <?php elseif($booking['status'] == 'cancelled'): ?>
+                                <button class="btn-icon btn-success" title="استعادة الحجز" 
+                                        onclick="updateBookingStatus(<?php echo $booking['id']; ?>, 'pending')">
+                                    🔄
+                                </button>
+                            <?php endif; ?>
                             <button class="btn-icon btn-info" title="عرض التفاصيل" 
                                     onclick="viewBookingDetails(<?php echo $booking['id']; ?>)">
                                 👁️
@@ -147,8 +166,13 @@
 <!-- JavaScript Functions -->
 <script>
 function updateBookingStatus(bookingId, status) {
-    if(confirm('هل أنت متأكد من تغيير حالة الحجز؟')) {
-        // هنا راح نضيف الكود الخاص بتحديث حالة الحجز
+    const statusText = {
+        'pending': 'قيد الانتظار',
+        'confirmed': 'مؤكد', 
+        'cancelled': 'ملغي'
+    };
+    
+    if(confirm(`هل أنت متأكد من تغيير حالة الحجز إلى "${statusText[status]}"؟`)) {
         fetch('/my-nakhla-resorts/public/admin/bookings/update-status', {
             method: 'POST',
             headers: {
@@ -162,26 +186,25 @@ function updateBookingStatus(bookingId, status) {
         .then(response => response.json())
         .then(data => {
             if(data.success) {
+                alert('✅ ' + data.message);
                 location.reload();
             } else {
-                alert('حدث خطأ أثناء تحديث الحالة');
+                alert('❌ ' + data.message);
             }
         })
         .catch(error => {
             console.error('Error:', error);
-            alert('حدث خطأ في الاتصال');
+            alert('❌ حدث خطأ في الاتصال');
         });
     }
 }
 
 function viewBookingDetails(bookingId) {
-    // هنا راح نضيف الكود الخاص بعرض تفاصيل الحجز
     window.location.href = '/my-nakhla-resorts/public/admin/bookings/' + bookingId;
 }
 
 function exportBookings() {
-    // هنا راح نضيف الكود الخاص بتصدير البيانات
-    alert('سيتم تصدير بيانات الحجوزات قريباً...');
+    alert('📊 سيتم تصدير بيانات الحجوزات قريباً...');
 }
 </script>
 
@@ -232,5 +255,29 @@ function exportBookings() {
 .empty-state h3 {
     color: #333;
     margin-bottom: 0.5rem;
+}
+
+.status-pending {
+    background: #ffc107;
+    color: #000;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+}
+
+.status-confirmed {
+    background: var(--success);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+}
+
+.status-cancelled {
+    background: var(--danger);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
 }
 </style>

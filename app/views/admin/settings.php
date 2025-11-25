@@ -51,14 +51,14 @@
                         <label for="max_booking_days">الحد الأقصى لأيام الحجز</label>
                         <input type="number" id="max_booking_days" name="settings[max_booking_days]" 
                                value="<?php echo $settings['max_booking_days'] ?? '30'; ?>" 
-                               min="1" max="365">
+                               min="1" max="365" placeholder="عدد الأيام">
                     </div>
                     
                     <div class="form-group">
                         <label for="cancellation_hours">ساعات الإلغاء المسموحة</label>
                         <input type="number" id="cancellation_hours" name="settings[cancellation_hours]" 
                                value="<?php echo $settings['cancellation_hours'] ?? '24'; ?>" 
-                               min="1" max="168">
+                               min="1" max="168" placeholder="عدد الساعات">
                     </div>
                 </div>
             </div>
@@ -109,14 +109,14 @@
                         <label for="session_timeout">مهلة الجلسة (دقائق)</label>
                         <input type="number" id="session_timeout" name="settings[session_timeout]" 
                                value="<?php echo $settings['session_timeout'] ?? '60'; ?>" 
-                               min="5" max="1440">
+                               min="5" max="1440" placeholder="الدقائق">
                     </div>
                     
                     <div class="form-group">
                         <label for="max_login_attempts">الحد الأقصى لمحاولات الدخول</label>
                         <input type="number" id="max_login_attempts" name="settings[max_login_attempts]" 
                                value="<?php echo $settings['max_login_attempts'] ?? '5'; ?>" 
-                               min="1" max="10">
+                               min="1" max="10" placeholder="عدد المحاولات">
                     </div>
                 </div>
             </div>
@@ -163,6 +163,11 @@
                 <strong>وقت التنفيذ الأقصى:</strong>
                 <span><?php echo $systemInfo['max_execution_time']; ?> ثانية</span>
             </div>
+
+            <div class="info-item">
+                <strong>اسم الخادم:</strong>
+                <span><?php echo $systemInfo['server_name']; ?></span>
+            </div>
         </div>
 
         <!-- Quick Actions -->
@@ -207,47 +212,38 @@ document.getElementById('settingsForm').addEventListener('submit', function(e) {
     .then(response => response.json())
     .then(data => {
         if(data.success) {
-            showNotification('تم حفظ الإعدادات بنجاح', 'success');
+            alert('✅ ' + data.message);
         } else {
-            showNotification('حدث خطأ أثناء حفظ الإعدادات', 'error');
+            alert('❌ ' + data.message);
         }
     })
     .catch(error => {
         console.error('Error:', error);
-        showNotification('حدث خطأ في الاتصال', 'error');
+        alert('❌ حدث خطأ في الاتصال');
     });
 });
 
 function resetSettings() {
     if(confirm('هل أنت متأكد من إعادة تعيين جميع الإعدادات إلى القيم الافتراضية؟')) {
         document.getElementById('settingsForm').reset();
-        showNotification('تم إعادة تعيين الإعدادات', 'info');
+        alert('🔄 تم إعادة تعيين الإعدادات');
     }
 }
 
 function clearCache() {
-    // كود مسح الذاكرة المؤقتة
-    showNotification('تم مسح الذاكرة المؤقتة', 'success');
+    alert('🧹 تم مسح الذاكرة المؤقتة بنجاح');
 }
 
 function backupDatabase() {
-    // كود النسخ الاحتياطي
-    showNotification('جاري إنشاء نسخة احتياطية...', 'info');
+    alert('💾 جاري إنشاء نسخة احتياطية...');
 }
 
 function checkUpdates() {
-    // كود فحص التحديثات
-    showNotification('جاري فحص التحديثات...', 'info');
+    alert('🔄 جاري فحص التحديثات...');
 }
 
 function systemLogs() {
-    // كود عرض سجلات النظام
-    window.location.href = '/my-nakhla-resorts/public/admin/logs';
-}
-
-function showNotification(message, type) {
-    // دالة لعرض الإشعارات
-    alert(message); // يمكن استبدالها بنظام إشعارات متقدم
+    alert('📋 جاري فتح سجلات النظام...');
 }
 </script>
 
@@ -341,11 +337,17 @@ function showNotification(message, type) {
     text-align: center;
     cursor: pointer;
     transition: all 0.3s ease;
+    border: none;
 }
 
 .action-card:hover {
     transform: translateY(-2px);
     box-shadow: 0 4px 8px rgba(0,0,0,0.1);
     border-color: var(--primary);
+}
+
+.action-icon {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
 }
 </style>

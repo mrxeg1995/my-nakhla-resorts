@@ -8,68 +8,90 @@ class Router
         $this->loadRoutes();
     }
 
-    private function loadRoutes()
-    {
-        $this->routes = [
-            'GET' => [
-                '' => 'HomeController@index',
-                'home' => 'HomeController@index',
-                'resorts' => 'ResortsController@index',
-                'resorts/([0-9]+)' => 'ResortsController@show',
-                'about' => 'AboutController@index',
-                'services' => 'ServicesController@index',
-                'privacy' => 'PrivacyController@index',
-                'booking' => 'BookingController@index',
+   private function loadRoutes()
+{
+    $this->routes = [
+        'GET' => [
+            '' => 'HomeController@index',
+            'home' => 'HomeController@index',
+            'resorts' => 'ResortsController@index',
+            'resorts/([0-9]+)' => 'ResortsController@show',
+            'about' => 'AboutController@index',
+            'services' => 'ServicesController@index',
+            'privacy' => 'PrivacyController@index',
+            'booking' => 'BookingController@index',
 
-                // Routes للغات
-                'ar' => 'HomeController@index',
-                'en' => 'HomeController@index',
-                'ar/home' => 'HomeController@index',
-                'en/home' => 'HomeController@index',
-                'ar/resorts' => 'ResortsController@index',
-                'en/resorts' => 'ResortsController@index',
-                'ar/resorts/([0-9]+)' => 'ResortsController@show',
-                'en/resorts/([0-9]+)' => 'ResortsController@show',
+            // Routes للغات
+            'ar' => 'HomeController@index',
+            'en' => 'HomeController@index',
+            'ar/home' => 'HomeController@index',
+            'en/home' => 'HomeController@index',
+            'ar/resorts' => 'ResortsController@index',
+            'en/resorts' => 'ResortsController@index',
+            'ar/resorts/([0-9]+)' => 'ResortsController@show',
+            'en/resorts/([0-9]+)' => 'ResortsController@show',
 
-                // Routes الناقصة
-                'ar/about' => 'AboutController@index',
-                'en/about' => 'AboutController@index',
-                'ar/services' => 'ServicesController@index',
-                'en/services' => 'ServicesController@index',
-                'ar/privacy' => 'PrivacyController@index',
-                'en/privacy' => 'PrivacyController@index',
-                'ar/booking' => 'BookingController@index',
-                'en/booking' => 'BookingController@index',
+            // Routes الناقصة
+            'ar/about' => 'AboutController@index',
+            'en/about' => 'AboutController@index',
+            'ar/services' => 'ServicesController@index',
+            'en/services' => 'ServicesController@index',
+            'ar/privacy' => 'PrivacyController@index',
+            'en/privacy' => 'PrivacyController@index',
+            'ar/booking' => 'BookingController@index',
+            'en/booking' => 'BookingController@index',
 
-                // Admin Routes - بدون مصادقة مؤقتاً
-                'admin' => 'admin/DashboardController@index',
-                'admin/' => 'admin/DashboardController@index', // أضف هذا
-                'admin/dashboard' => 'admin/DashboardController@index',
-                'admin/dashboard/' => 'admin/DashboardController@index', // أضف هذا
-                'admin/resorts' => 'admin/ResortsAdminController@index',
-                'admin/resorts/' => 'admin/ResortsAdminController@index', // أضف هذا
-                'admin/units' => 'admin/UnitsAdminController@index',
-                'admin/units/' => 'admin/UnitsAdminController@index', // أضف هذا
-                'admin/bookings' => 'admin/BookingsAdminController@index',
-                'admin/bookings/' => 'admin/BookingsAdminController@index', // أضف هذا
-                'admin/settings' => 'admin/SettingsController@index',
-                'admin/settings/' => 'admin/SettingsController@index' // أضف هذا
-            ],
-            'POST' => [
-                'booking/send' => 'BookingController@send',
-                'booking/whatsapp' => 'BookingController@whatsapp',
-                'ar/booking/send' => 'BookingController@send',
-                'en/booking/send' => 'BookingController@send',
-                'ar/booking/whatsapp' => 'BookingController@whatsapp',
-                'en/booking/whatsapp' => 'BookingController@whatsapp',
+            // Admin Routes - بدون مصادقة مؤقتاً
+            'admin' => 'admin/DashboardController@index',
+            'admin/' => 'admin/DashboardController@index',
+            'admin/dashboard' => 'admin/DashboardController@index',
+            'admin/dashboard/' => 'admin/DashboardController@index',
+            'admin/resorts' => 'admin/ResortsAdminController@index',
+            'admin/resorts/' => 'admin/ResortsAdminController@index',
+            'admin/units' => 'admin/UnitsAdminController@index',
+            'admin/units/' => 'admin/UnitsAdminController@index',
+            'admin/bookings' => 'admin/BookingsAdminController@index',
+            'admin/bookings/' => 'admin/BookingsAdminController@index',
+            'admin/settings' => 'admin/SettingsController@index',
+            'admin/settings/' => 'admin/SettingsController@index',
 
-                // Admin POST Routes - بدون مصادقة مؤقتاً
-                'admin/resorts/create' => 'admin/ResortsAdminController@create',
-                'admin/resorts/update' => 'admin/ResortsAdminController@update',
-                'admin/resorts/delete' => 'admin/ResortsAdminController@delete'
-            ]
-        ];
-    }
+            // Routes جديدة للتفاصيل والتعديل
+            'admin/resorts/([0-9]+)' => 'admin/ResortsAdminController@show',
+            'admin/resorts/edit/([0-9]+)' => 'admin/ResortsAdminController@edit',
+            'admin/units/([0-9]+)' => 'admin/UnitsAdminController@show',
+            'admin/units/edit/([0-9]+)' => 'admin/UnitsAdminController@edit',
+            'admin/bookings/([0-9]+)' => 'admin/BookingsAdminController@show'
+        ],
+        'POST' => [
+            'booking/send' => 'BookingController@send',
+            'booking/whatsapp' => 'BookingController@whatsapp',
+            'ar/booking/send' => 'BookingController@send',
+            'en/booking/send' => 'BookingController@send',
+            'ar/booking/whatsapp' => 'BookingController@whatsapp',
+            'en/booking/whatsapp' => 'BookingController@whatsapp',
+
+            // Admin POST Routes - بدون مصادقة مؤقتاً
+            'admin/resorts/create' => 'admin/ResortsAdminController@create',
+            'admin/resorts/update' => 'admin/ResortsAdminController@update',
+            'admin/resorts/delete/([0-9]+)' => 'admin/ResortsAdminController@delete',
+            
+            'admin/units/create' => 'admin/UnitsAdminController@create',
+            'admin/units/update' => 'admin/UnitsAdminController@update',
+            'admin/units/delete/([0-9]+)' => 'admin/UnitsAdminController@delete',
+            
+            'admin/bookings/update-status' => 'admin/BookingsAdminController@updateStatus',
+            'admin/bookings/delete/([0-9]+)' => 'admin/BookingsAdminController@delete',
+            
+            'admin/settings/update' => 'admin/SettingsController@update'
+        ],
+        'DELETE' => [
+            // DELETE Routes للـ API
+            'admin/resorts/delete/([0-9]+)' => 'admin/ResortsAdminController@delete',
+            'admin/units/delete/([0-9]+)' => 'admin/UnitsAdminController@delete',
+            'admin/bookings/delete/([0-9]+)' => 'admin/BookingsAdminController@delete'
+        ]
+    ];
+}
 
     public function run()
     {
